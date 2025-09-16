@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: pereplet
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: pereplet_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:6
+    ports:
+      - "6379:6379"
+
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgresql://pereplet:password@db:5432/pereplet_development
+      REDIS_URL: redis://redis:6379/0
+
+volumes:
+  postgres_data:
